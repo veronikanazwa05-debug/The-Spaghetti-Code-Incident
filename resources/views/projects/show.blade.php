@@ -34,7 +34,7 @@
         <p>Belum ada penawaran.</p>
     @else
         <table>
-            <tr><th>Developer</th><th>Harga</th><th>Durasi</th><th>Proposal</th></tr>
+            <tr><th>Developer</th><th>Harga</th><th>Durasi</th><th>Proposal</th><th></th></tr>
             @foreach ($bids as $bid)
                 <tr class="{{ $bid->status === 'accepted' ? 'winner' : '' }}">
                     <td>
@@ -46,9 +46,54 @@
                     <td>Rp {{ number_format($bid->price, 0, ',', '.') }}</td>
                     <td>{{ $bid->duration_days }} hari</td>
                     <td>{!! nl2br(e($bid->proposal)) !!}</td>
+                    <td>
+                        @can('pick', $project)
+                            @if ($project->status === 'open')
+                                <form method="post" action="{{ route('bids.pick', [$project, $bid]) }}"
+                                      onsubmit="return confirm('Pilih penawaran ini sebagai pemenang?')">
+                                    @csrf
+                                    <button class="sm" type="submit">Pilih pemenang</button>
+                                </form>
+                            @endif
+                        @endcan
+                    </td>
                 </tr>
             @endforeach
         </table>
     @endif
 </div>
+
+@auth
+    @can('bid', $project)
+        <div class="card">
+            @if ($project->isOpen())
+                <h2>Ajukan Penawaran</h2>
+                <form method="post" action="{{ route('bids.store', $project) }}">
+                    @csrf
+                    <div class="row">
+                        <div>
+                            <label>Harga (Rp)</label>
+                            <input type="number" name="price" min="1" required value="{{ old('price') }}">
+                        </div>
+                        <div>
+                            <label>Durasi (hari)</label>
+                            <input type="number" name="duration_days" min="1" required value="{{ old('duration_days') }}">
+                        </div>
+                    </div>
+                    <label>Proposal</label>
+                    <textarea name="proposal" maxlength="5000" required>{{ old('proposal') }}</textarea>
+                    <p><button type="submit">Kirim penawaran</button></p>
+                </form>
+            @else
+                <p class="muted">Lelang sudah ditutup; penawaran tidak dapat diajukan.</p>
+            @endif
+        </div>
+    @endcan
+@else
+    @if ($project->isOpen())
+        <div class="card">
+            <p><a href="{{ route('login') }}">Masuk</a> sebagai developer untuk mengajukan penawaran.</p>
+        </div>
+    @endif
+@endauth
 @endsection

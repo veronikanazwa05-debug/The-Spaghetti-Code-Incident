@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BidController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,9 +21,14 @@ Route::resource('projects', ProjectController::class)
     ->only(['index', 'show'])
     ->whereNumber('project');
 
-// Membuat, mengubah, dan menghapus proyek wajib login.
 Route::middleware('auth')->group(function () {
     Route::resource('projects', ProjectController::class)
         ->except(['index', 'show'])
         ->whereNumber('project');
+
+    // Lelang
+    Route::post('/projects/{project}/bids', [BidController::class, 'store'])
+        ->whereNumber('project')->name('bids.store');
+    Route::post('/projects/{project}/bids/{bid}/pick', [BidController::class, 'pick'])
+        ->whereNumber(['project', 'bid'])->name('bids.pick');
 });
