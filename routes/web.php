@@ -1,9 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('welcome'))->name('home');
+Route::redirect('/', '/projects')->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
@@ -13,3 +14,15 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// Daftar dan detail proyek bisa dilihat siapa saja.
+Route::resource('projects', ProjectController::class)
+    ->only(['index', 'show'])
+    ->whereNumber('project');
+
+// Membuat, mengubah, dan menghapus proyek wajib login.
+Route::middleware('auth')->group(function () {
+    Route::resource('projects', ProjectController::class)
+        ->except(['index', 'show'])
+        ->whereNumber('project');
+});
