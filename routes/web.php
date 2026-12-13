@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BidController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,4 +33,14 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('project')->name('bids.store');
     Route::post('/projects/{project}/bids/{bid}/pick', [BidController::class, 'pick'])
         ->whereNumber(['project', 'bid'])->name('bids.pick');
+
+    // Dasbor per peran
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Panel admin (otorisasi lewat UserPolicy di controller)
+    Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
+    Route::patch('/admin/users/{user}/role', [AdminController::class, 'updateRole'])
+        ->whereNumber('user')->name('admin.users.role');
+    Route::delete('/admin/users/{user}', [AdminController::class, 'destroyUser'])
+        ->whereNumber('user')->name('admin.users.destroy');
 });
